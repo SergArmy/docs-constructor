@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест Phase 1 - Древовидная структура</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #1a365d;
+            margin-top: 0;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .output {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            color: #22c55e;
+        }
+        .error {
+            color: #ef4444;
+        }
+        .info {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Тестирование Phase 1: Древовидная структура</h1>
+    
+    <div class="test-section">
+        <h2>1. Создание блоков</h2>
+        <button onclick="testCreateBlocks()">Создать тестовое дерево</button>
+        <button onclick="testAddNested()">Добавить вложенный блок</button>
+        <div id="output1" class="output"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Операции с деревом</h2>
+        <button onclick="testTreeOperations()">Тест операций</button>
+        <button onclick="testFindBlock()">Найти блок</button>
+        <button onclick="testMoveBlock()">Переместить блок</button>
+        <div id="output2" class="output"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Статистика</h2>
+        <button onclick="testStats()">Показать статистику</button>
+        <button onclick="testExport()">Экспорт документа</button>
+        <div id="output3" class="output"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Валидация</h2>
+        <button onclick="testValidation()">Проверить структуру</button>
+        <button onclick="testPath()">Получить путь блока</button>
+        <div id="output4" class="output"></div>
+    </div>
+
+    <script type="module">
+        // Импортируем appStore и утилиты
+        import { appStore } from './src/stores/app-store.js';
+        import { findBlockById, getBlockPath, flattenBlocks } from './src/utils/tree-operations.js';
+
+        // Делаем доступными в глобальной области для тестов
+        window.appStore = appStore;
+        window.treeUtils = { findBlockById, getBlockPath, flattenBlocks };
+
+        function log(section, message, type = 'info') {
+            const output = document.getElementById(section);
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            output.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        window.testCreateBlocks = () => {
+            const output = document.getElementById('output1');
+            output.innerHTML = '';
+            
+            log('output1', 'Создаем корневую секцию...', 'info');
+            const sectionId = appStore.addBlock({
+                type: 'section',
+                content: '# Глава 1: Введение'
+            }, null);
+            log('output1', `✅ Создана секция с ID: ${sectionId}`, 'success');
+
+            log('output1', 'Добавляем текстовый блок в секцию...', 'info');
+            const textId = appStore.addBlock({
+                type: 'text',
+                content: 'Это вложенный текстовый блок с **Markdown** форматированием.'
+            }, sectionId);
+            log('output1', `✅ Создан текстовый блок с ID: ${textId}`, 'success');
+
+            log('output1', 'Добавляем блок кода...', 'info');
+            const codeId = appStore.addBlock({
+                type: 'code',
+                content: 'function hello() {\n  console.log("Hello, World!");\n}',
+                language: 'javascript'
+            }, sectionId);
+            log('output1', `✅ Создан блок кода с ID: ${codeId}`, 'success');
+
+            log('output1', `\n📊 Всего блоков: ${appStore.blocksCount}`, 'success');
+            log('output1', `📏 Глубина дерева: ${appStore.treeDepth}`, 'success');
+        };
+
+        window.testAddNested = () => {
+            const output = document.getElementById('output1');
+            output.innerHTML = '';
+            
+            // Находим первый блок кода
+            const flat = window.treeUtils.flattenBlocks(appStore.state.blocks);
+            const codeBlock = flat.find(b => b.type === 'code');
+            
+            if (!codeBlock) {
+                log('output1', '❌ Сначала создайте блоки!', 'error');
+                return;
+            }
+
+            log('output1', `Добавляем вложенный блок в код (ID: ${codeBlock.id})...`, 'info');
+            const nestedId = appStore.addBlock({
+                type: 'text',
+                content: 'Это блок, вложенный в блок кода!'
+            }, codeBlock.id);
+            log('output1', `✅ Создан вложенный блок с ID: ${nestedId}`, 'success');
+            log('output1', `📊 Всего блоков: ${appStore.blocksCount}`, 'success');
+        };
+
+        window.testTreeOperations = () => {
+            const output = document.getElementById('output2');
+            output.innerHTML = '';
+            
+            if (appStore.state.blocks.length === 0) {
+                log('output2', '❌ Сначала создайте блоки!', 'error');
+                return;
+            }
+
+            log('output2', '🔍 Тестируем операции с деревом...', 'info');
+            
+            const flat = window.treeUtils.flattenBlocks(appStore.state.blocks);
+            log('output2', `\n📋 Плоский список всех блоков (${flat.length}):`, 'info');
+            flat.forEach((block, index) => {
+                const indent = '  '.repeat((block.parentId ? 1 : 0) + (block.children?.length ? 1 : 0));
+                log('output2', `${indent}${index + 1}. [${block.type}] ${block.content.substring(0, 50)}... (ID: ${block.id})`, 'info');
+            });
+        };
+
+        window.testFindBlock = () => {
+            const output = document.getElementById('output2');
+            output.innerHTML = '';
+            
+            if (appStore.state.blocks.length === 0) {
+                log('output2', '❌ Сначала создайте блоки!', 'error');
+                return;
+            }
+
+            const flat = window.treeUtils.flattenBlocks(appStore.state.blocks);
+            const testBlock = flat[Math.floor(flat.length / 2)];
+            
+            log('output2', `🔍 Ищем блок с ID: ${testBlock.id}...`, 'info');
+            const found = window.treeUtils.findBlockById(testBlock.id, appStore.state.blocks);
+            
+            if (found) {
+                log('output2', `✅ Блок найден!`, 'success');
+                log('output2', `   Тип: ${found.type}`, 'info');
+                log('output2', `   Контент: ${found.content.substring(0, 60)}...`, 'info');
+                log('output2', `   Родитель: ${found.parentId || 'корневой'}`, 'info');
+            } else {
+                log('output2', '❌ Блок не найден!', 'error');
+            }
+        };
+
+        window.testMoveBlock = () => {
+            const output = document.getElementById('output2');
+            output.innerHTML = '';
+            
+            if (appStore.state.blocks.length === 0) {
+                log('output2', '❌ Сначала создайте блоки!', 'error');
+                return;
+            }
+
+            const flat = window.treeUtils.flattenBlocks(appStore.state.blocks);
+            const childBlock = flat.find(b => b.parentId);
+            
+            if (!childBlock) {
+                log('output2', '❌ Нет вложенных блоков для перемещения!', 'error');
+                return;
+            }
+
+            log('output2', `🔄 Перемещаем блок ${childBlock.id} в корень...`, 'info');
+            appStore.moveBlock(childBlock.id, null, appStore.state.blocks.length);
+            log('output2', `✅ Блок перемещен!`, 'success');
+            log('output2', `📊 Всего блоков: ${appStore.blocksCount}`, 'success');
+        };
+
+        window.testStats = () => {
+            const output = document.getElementById('output3');
+            output.innerHTML = '';
+            
+            log('output3', '📊 Статистика документа:', 'info');
+            log('output3', `   Название: ${appStore.state.title}`, 'info');
+            log('output3', `   Всего блоков: ${appStore.blocksCount}`, 'success');
+            log('output3', `   Глубина дерева: ${appStore.treeDepth}`, 'success');
+            log('output3', `   Корневых блоков: ${appStore.state.blocks.length}`, 'info');
+            log('output3', `   Режим: ${appStore.state.mode}`, 'info');
+            log('output3', `   Выбранный блок: ${appStore.state.selectedBlockId || 'нет'}`, 'info');
+            
+            // Вызываем встроенный метод printStats
+            console.log('=== Полная статистика (в консоли браузера) ===');
+            appStore.printStats();
+        };
+
+        window.testExport = () => {
+            const output = document.getElementById('output3');
+            output.innerHTML = '';
+            
+            log('output3', '📤 Экспортируем документ...', 'info');
+            const json = appStore.exportDocument();
+            log('output3', '✅ Документ экспортирован!', 'success');
+            log('output3', '\n📄 JSON (первые 500 символов):', 'info');
+            log('output3', json.substring(0, 500) + '...', 'info');
+            
+            // Сохраняем в localStorage для теста импорта
+            localStorage.setItem('test-document', json);
+            log('output3', '\n💾 Сохранено в localStorage для теста импорта', 'success');
+        };
+
+        window.testValidation = () => {
+            const output = document.getElementById('output4');
+            output.innerHTML = '';
+            
+            log('output4', '🔍 Проверяем структуру дерева...', 'info');
+            const isValid = appStore.validateTree();
+            
+            if (isValid) {
+                log('output4', '✅ Структура дерева валидна!', 'success');
+            } else {
+                log('output4', '❌ Обнаружены проблемы в структуре!', 'error');
+            }
+        };
+
+        window.testPath = () => {
+            const output = document.getElementById('output4');
+            output.innerHTML = '';
+            
+            if (appStore.state.blocks.length === 0) {
+                log('output4', '❌ Сначала создайте блоки!', 'error');
+                return;
+            }
+
+            const flat = window.treeUtils.flattenBlocks(appStore.state.blocks);
+            const deepBlock = flat.find(b => b.parentId && flat.some(p => p.id === b.parentId && p.parentId));
+            
+            if (!deepBlock) {
+                log('output4', '❌ Нет глубоко вложенных блоков!', 'error');
+                return;
+            }
+
+            log('output4', `🔍 Получаем путь до блока ${deepBlock.id}...`, 'info');
+            const path = window.treeUtils.getBlockPath(deepBlock.id, appStore.state.blocks);
+            
+            log('output4', `✅ Путь найден (${path.length} уровней):`, 'success');
+            path.forEach((block, index) => {
+                log('output4', `   ${index + 1}. [${block.type}] ${block.content.substring(0, 40)}...`, 'info');
+            });
+        };
+
+        // Инициализация
+        log('output1', '✅ Тестовая страница загружена!', 'success');
+        log('output1', 'Нажмите "Создать тестовое дерево" для начала', 'info');
+    </script>
+</body>
+</html>
+
