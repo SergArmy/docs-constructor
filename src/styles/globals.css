@@ -2,9 +2,136 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Импорт базовых стилей Shoelace */
+@import '@shoelace-style/shoelace/dist/themes/light.css';
+
 @layer base {
   :root {
-    /* Цветовая палитра из вашего дизайна */
+    /* ==================== Кастомизация Shoelace темы ==================== */
+    
+    /* Primary цвета (синий акцент) */
+    --sl-color-primary-50: #eff6ff;
+    --sl-color-primary-100: #dbeafe;
+    --sl-color-primary-200: #bfdbfe;
+    --sl-color-primary-300: #93c5fd;
+    --sl-color-primary-400: #60a5fa;
+    --sl-color-primary-500: #3b82f6;
+    --sl-color-primary-600: #2563eb;
+    --sl-color-primary-700: #1d4ed8;
+    --sl-color-primary-800: #1e40af;
+    --sl-color-primary-900: #1e3a8a;
+    --sl-color-primary-950: #172554;
+
+    /* Success цвета (зеленый) */
+    --sl-color-success-50: #f0fdf4;
+    --sl-color-success-100: #dcfce7;
+    --sl-color-success-200: #bbf7d0;
+    --sl-color-success-300: #86efac;
+    --sl-color-success-400: #4ade80;
+    --sl-color-success-500: #22c55e;
+    --sl-color-success-600: #16a34a;
+    --sl-color-success-700: #15803d;
+    --sl-color-success-800: #166534;
+    --sl-color-success-900: #14532d;
+    --sl-color-success-950: #052e16;
+
+    /* Warning цвета (оранжевый) */
+    --sl-color-warning-50: #fff7ed;
+    --sl-color-warning-100: #ffedd5;
+    --sl-color-warning-200: #fed7aa;
+    --sl-color-warning-300: #fdba74;
+    --sl-color-warning-400: #fb923c;
+    --sl-color-warning-500: #f97316;
+    --sl-color-warning-600: #ea580c;
+    --sl-color-warning-700: #c2410c;
+    --sl-color-warning-800: #9a3412;
+    --sl-color-warning-900: #7c2d12;
+    --sl-color-warning-950: #431407;
+
+    /* Danger цвета (красный) */
+    --sl-color-danger-50: #fef2f2;
+    --sl-color-danger-100: #fee2e2;
+    --sl-color-danger-200: #fecaca;
+    --sl-color-danger-300: #fca5a5;
+    --sl-color-danger-400: #f87171;
+    --sl-color-danger-500: #ef4444;
+    --sl-color-danger-600: #dc2626;
+    --sl-color-danger-700: #b91c1c;
+    --sl-color-danger-800: #991b1b;
+    --sl-color-danger-900: #7f1d1d;
+    --sl-color-danger-950: #450a0a;
+
+    /* Шрифты */
+    --sl-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --sl-font-serif: Georgia, 'Times New Roman', serif;
+    --sl-font-mono: 'Fira Code', 'Cascadia Code', 'SF Mono', Monaco, Consolas, monospace;
+
+    /* Размеры шрифтов */
+    --sl-font-size-x-small: 0.625rem;    /* 10px */
+    --sl-font-size-small: 0.75rem;       /* 12px */
+    --sl-font-size-medium: 0.875rem;     /* 14px */
+    --sl-font-size-large: 1rem;          /* 16px */
+    --sl-font-size-x-large: 1.125rem;    /* 18px */
+    --sl-font-size-2x-large: 1.5rem;     /* 24px */
+    --sl-font-size-3x-large: 2rem;       /* 32px */
+    --sl-font-size-4x-large: 2.5rem;     /* 40px */
+
+    /* Веса шрифтов */
+    --sl-font-weight-light: 300;
+    --sl-font-weight-normal: 400;
+    --sl-font-weight-medium: 500;
+    --sl-font-weight-semibold: 600;
+    --sl-font-weight-bold: 700;
+
+    /* Радиусы скругления */
+    --sl-border-radius-small: 0.25rem;    /* 4px */
+    --sl-border-radius-medium: 0.5rem;    /* 8px */
+    --sl-border-radius-large: 0.75rem;    /* 12px */
+    --sl-border-radius-x-large: 1rem;     /* 16px */
+    --sl-border-radius-circle: 50%;
+    --sl-border-radius-pill: 9999px;
+
+    /* Отступы */
+    --sl-spacing-3x-small: 0.125rem;  /* 2px */
+    --sl-spacing-2x-small: 0.25rem;   /* 4px */
+    --sl-spacing-x-small: 0.5rem;     /* 8px */
+    --sl-spacing-small: 0.75rem;      /* 12px */
+    --sl-spacing-medium: 1rem;        /* 16px */
+    --sl-spacing-large: 1.25rem;      /* 20px */
+    --sl-spacing-x-large: 1.75rem;    /* 28px */
+    --sl-spacing-2x-large: 2.25rem;   /* 36px */
+    --sl-spacing-3x-large: 3rem;      /* 48px */
+    --sl-spacing-4x-large: 4.5rem;    /* 72px */
+
+    /* Тени */
+    --sl-shadow-x-small: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --sl-shadow-small: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    --sl-shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --sl-shadow-large: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --sl-shadow-x-large: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+    /* Переходы */
+    --sl-transition-x-slow: 1000ms;
+    --sl-transition-slow: 500ms;
+    --sl-transition-medium: 250ms;
+    --sl-transition-fast: 150ms;
+    --sl-transition-x-fast: 50ms;
+
+    /* Z-индексы */
+    --sl-z-index-drawer: 700;
+    --sl-z-index-dialog: 800;
+    --sl-z-index-dropdown: 900;
+    --sl-z-index-toast: 950;
+    --sl-z-index-tooltip: 1000;
+
+    /* Input высоты */
+    --sl-input-height-small: 1.875rem;   /* 30px */
+    --sl-input-height-medium: 2.5rem;    /* 40px */
+    --sl-input-height-large: 3.125rem;   /* 50px */
+
+    /* ==================== Кастомные переменные приложения ==================== */
+    
+    /* Цветовая палитра приложения */
     --primary-color: #1a365d;
     --secondary-color: #2c5282;
     --accent-color: #3182ce;
@@ -31,7 +158,7 @@
     --header-color: white;
 
     /* Типография */
-    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --font-family: var(--sl-font-sans);
     --font-size-xs: 12px;
     --font-size-1: 12px;
     --font-size-sm: 14px;
@@ -47,7 +174,7 @@
     --font-size-xxxl: 40px;
     --font-size-7: 40px;
 
-    /* Отступы */
+    /* Отступы (совместимость со старыми переменными) */
     --spacing-1: 5px;
     --spacing-xs: 5px;
     --spacing-2: 10px;
@@ -64,9 +191,9 @@
     --spacing-xxxl: 50px;
 
     /* Другое */
-    --border-radius: 6px;
-    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    --transition: all 0.3s ease;
+    --border-radius: var(--sl-border-radius-medium);
+    --shadow: var(--sl-shadow-medium);
+    --transition: var(--sl-transition-medium) ease;
   }
 
   html {

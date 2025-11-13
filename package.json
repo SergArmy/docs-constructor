@@ -54,6 +54,7 @@
     "autoprefixer": "^10.4.22",
     "eslint": "^9.39.1",
     "eslint-config-love": "^133.0.0",
+    "eslint-plugin-storybook": "^10.0.7",
     "jsdom": "^27.2.0",
     "playwright": "^1.56.1",
     "postcss": "^8.5.6",

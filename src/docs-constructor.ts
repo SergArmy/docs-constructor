@@ -77,7 +77,7 @@ class DocsConstructor extends LitElement {
                 </div>
                 <div>
                   <span class="text-gray-600">Режим:</span>
-                  <span class="ml-2 font-medium">${appStore.state.isEditing ? 'Редактирование' : 'Просмотр'}</span>
+                  <span class="ml-2 font-medium">${appStore.state.mode === 'editing' ? 'Редактирование' : 'Просмотр'}</span>
                 </div>
               </div>
             </div>

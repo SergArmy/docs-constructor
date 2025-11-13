@@ -1,3 +1,4 @@
+// eslint-disable-next-line storybook/no-renderer-packages -- Using web-components directly as framework package not available
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { html } from 'lit';
 import '../docs-constructor';
