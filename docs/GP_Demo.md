@@ -1,186 +1,334 @@
-# 📋 Дополнение к требованиям: Система демонстрационных страниц
+# 📋 Документация и демонстрация компонентов
 
-## 🎯 Цели демо-системы
+## 🎯 Цель
 
-### Основные цели
+Обеспечить качественную документацию всех компонентов проекта через **Storybook**, предоставляя интерактивные примеры, playground для экспериментов, и автоматически генерируемые метаданные.
 
-- DEMO-001: Единая платформа для ручного тестирования всех компонентов
-- DEMO-002: Визуальная документация возможностей каждого компонента
-- DEMO-003: Инструмент контроля качества и согласованности компонентов
-- DEMO-004: Быстрая проверка функциональности во время разработки
+---
 
-# 🏗️ Архитектурные требования
+## 🚀 Использование Storybook
 
-## 1. Структура демо-страниц
+### Запуск
 
-- DEMO-101: Единый шаблон для всех демо-страниц компонентов
-- DEMO-102: Обязательные разделы каждой демо-страницы:
-  - Базовые примеры использования
-  - Варианты и модификации
-  - Интерактивный конструктор (playground)
-  - JavaScript API и методы
-  - Метаданные компонента
-  - Примеры программной генерации
-- DEMO-103: Навигация между страницами:
-  - Кнопка "На главную" на каждой странице
-  - Домашняя страница со списком всех компонентов
-
-## 2. Техническая реализация
-
-- DEMO-201: Использование глобальных стилей из src/styles/globals.css
-- DEMO-202: Явное подключение Font Awesome CDN на каждой странице
-- DEMO-203: Статические HTML страницы без сборки
-- DEMO-204: Поддержка современных браузеров (Chrome 90+, Firefox 88+, Safari 14+)
-- DEMO-205: Responsive дизайн для всех страниц
-
-# 📄 Требования к содержанию
-
-## 1. Домашняя страница (index.html)
-
-- DEMO-301: Отображение всех доступных компонентов в виде карточек
-- DEMO-302: Для каждого компонента отображать:
-  - Название компонента
-  - Краткое описание назначения
-  - Ссылку на полную демо-страницу
-  - Иконку-превью компонента
-- DEMO-303: Поиск и фильтрация компонентов (future)
-- DEMO-304: Группировка компонентов по категориям (UI примитивы, Блоки контента)
-
-## 2. Демо-страница компонента
-
-- DEMO-401: Базовые примеры - минимальные рабочие конфигурации
-- DEMO-402: Варианты использования - все возможные состояния, модификации
-- DEMO-403: Интерактивный playground:
-  - Форма настройки свойств компонента
-  - Preview в реальном времени
-  - Генерация кода для копирования
-- DEMO-404: JavaScript API раздел:
-  - Интерактивные примеры вызовов методов
-  - Логирование результатов выполнения
-  - Кнопки управления состоянием компонента
-- DEMO-405: Таблица метаданных:
-  - Имя свойства/атрибута
-  - Тип данных
-  - Значение по умолчанию
-  - Описание назначения
-- DEMO-406: Примеры программной генерации:
-  - Создание компонента через new
-  - Динамическое изменение свойств
-  - Обработка событий
-  - Интеграция с ElementsManager
-
-# 🎨 Требования к дизайну и UX
-
-## 1. Единая стилистика
-
-- DEMO-501: Использование CSS переменных из дизайн-системы проекта
-- DEMO-502: Соблюдение spacing scale (--spacing-\*)
-- DEMO-503: Консистентная типографика (--font-size-_, --font-weight-_)
-- DEMO-504: Цветовая схема на основе --primary-color, --accent-color
-- DEMO-505: Тени и скругления из глобальных стилей
-
-## 2. Навигация и UX
-
-- DEMO-601: Фиксированная кнопка "На главную" в шапке каждой страницы
-- DEMO-602: Якорные ссылки для быстрой навигации по разделам
-- DEMO-603: Четкие визуальные разделы с заголовками
-- DEMO-604: Интерактивные элементы с hover/focus состояниями
-- DEMO-605: Адаптация под мобильные устройства
-
-# 🔧 Функциональные требования
-
-## 1. Интерактивный Playground
-
-- DEMO-701: Реальное время обновление preview при изменении настроек
-- DEMO-702: Валидация вводимых значений
-- DEMO-703: Сброс к значениям по умолчанию
-- DEMO-704: Копирование готового кода в буфер обмена
-- DEMO-705: Поддержка всех свойств компонента в настройках
-
-## 2. JavaScript API Демо
-
-- DEMO-801: Рабочие кнопки для вызова методов компонента
-- DEMO-802: Визуальная обратная связь при выполнении методов
-- DEMO-803: Логирование действий и результатов
-- DEMO-804: Сброс состояния компонента к исходному
-- DEMO-805: Очистка логов
-
-## 3. Метаданные
-
-- DEMO-901: Автоматическое отображение всех свойств компонента
-- DEMO-902: Форматирование типов данных для читаемости
-- DEMO-903: Подсветка значений по умолчанию
-- DEMO-904: Группировка свойств по категориям (future)
-
-# 📁 Требования к организации файлов
-
-# 1. Структура папки demos
-
-- DEMO-1001:
-
-```
-demos/
-  ├── index.html                          # Домашняя страница
-  ├── templates/                          # Шаблоны и утилиты
-  │   ├── component-demo-template.html    # Основной шаблон
-  │   └── demo-utils.js                   # Общие функции
-  ├── icon-demo.html                      # Демо иконки
-  ├── button-demo.html                    # Демо кнопки
-  ├── input-demo.html                     # Демо поля ввода
-  ├── tooltip-demo.html                   # Демо подсказки
-  ├── label-demo.html                     # Демо надписи
-  ├── group-demo.html                     # Демо группы
-  ├── context-menu-demo.html              # Демо контекстного меню
-  └── property-palette-demo.html          # Демо палитры свойств
+```bash
+pnpm run storybook      # Dev режим на http://localhost:6006
+pnpm run build-storybook # Production сборка
 ```
 
-## 2. Именование файлов
+### Требования к Stories
 
-- DEMO-1101: Имена файлов в формате [component-name]-demo.html
-- DEMO-1102: Использование kebab-case для имен компонентов
-- DEMO-1103: Соответствие имен файлов именам компонентов в коде
+Каждый компонент ДОЛЖЕН иметь:
 
-# 🚀 Требования к реализации
+1. **Default story** — базовый пример использования
+2. **All variants** — все возможные комбинации props
+3. **Interactive Controls** — редактируемые свойства через Controls addon
+4. **JSDoc комментарии** — автоматическая генерация документации
+5. **Accessibility проверка** — через addon-a11y
 
-## 1. Подключение зависимостей
+---
 
-- DEMO-1201: Явное подключение Font Awesome CDN на каждой странице
-- DEMO-1202: Подключение глобальных стилей через относительные пути
-- DEMO-1203: Импорт компонентов через ES6 modules
-- DEMO-1204: Использование TypeScript для утилит (demo-utils.js)
+## 📁 Структура Stories
 
-## 2. Производительность
+```
+src/
+├── components/
+│   ├── ui/
+│   │   ├── toolbar.ts
+│   │   ├── toolbar.stories.ts        ← Story для toolbar
+│   │   ├── property-palette.ts
+│   │   └── property-palette.stories.ts
+│   └── blocks/
+│       ├── text-block.ts
+│       ├── text-block.stories.ts     ← Story для text block
+│       ├── code-block.ts
+│       └── code-block.stories.ts
+```
 
-- DEMO-1301: Быстрая загрузка демо-страниц (< 2 секунд)
-- DEMO-1302: Отзывчивый интерфейс без лагов
-- DEMO-1303: Оптимизация для одновременного отображения множества компонентов
+---
 
-# 📊 Критерии приемки
+## 📝 Шаблон Story
 
-## Для каждой демо-страницы
+```typescript
+import type { Meta, StoryObj } from "@storybook/web-components";
+import { html } from "lit";
+import "./your-component";
 
-- DEMO-1401: Все разделы страницы заполнены корректными примерами
-- DEMO-1402: Интерактивные элементы работают без ошибок
-- DEMO-1403: Код для копирования соответствует отображаемому компоненту
-- DEMO-1404: Навигация между разделами работает плавно
-- DEMO-1405: Стили соответствуют глобальной дизайн-системе
+const meta = {
+  title: "Components/YourComponent",
+  component: "your-component",
+  tags: ["autodocs"],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Подробное описание компонента, его назначения и особенностей.",
+      },
+    },
+  },
+  argTypes: {
+    variant: {
+      control: "select",
+      options: ["primary", "secondary", "ghost"],
+      description: "Вариант отображения компонента",
+      table: {
+        type: { summary: "string" },
+        defaultValue: { summary: "primary" },
+      },
+    },
+    disabled: {
+      control: "boolean",
+      description: "Отключает взаимодействие с компонентом",
+    },
+    onClick: {
+      action: "clicked",
+      description: "Событие клика по компоненту",
+    },
+  },
+} satisfies Meta;
 
-## Для домашней страницы
+export default meta;
+type Story = StoryObj;
 
-- DEMO-1501: Отображаются все созданные компоненты
-- DEMO-1502: Ссылки ведут на соответствующие демо-страницы
-- DEMO-1503: Дизайн согласован с демо-страницами
+// Default story
+export const Default: Story = {
+  args: {
+    variant: "primary",
+    disabled: false,
+  },
+  render: (args) => html`
+    <your-component
+      variant="${args.variant}"
+      ?disabled="${args.disabled}"
+      @click="${args.onClick}"
+    >
+      Default Content
+    </your-component>
+  `,
+};
 
-# 🔄 Процесс разработки
+// Варианты использования
+export const AllVariants: Story = {
+  render: () => html`
+    <div style="display: flex; gap: 1rem;">
+      <your-component variant="primary">Primary</your-component>
+      <your-component variant="secondary">Secondary</your-component>
+      <your-component variant="ghost">Ghost</your-component>
+    </div>
+  `,
+};
 
-## Порядок создания демо-страниц
+export const Disabled: Story = {
+  args: {
+    disabled: true,
+  },
+};
 
-- DEMO-1601: Создание демо-страницы одновременно с разработкой компонента
-- DEMO-1602: Обновление демо-страницы при изменении API компонента
-- DEMO-1603: Регрессионное тестирование через демо-страницы
+// Сложный пример
+export const WithNestedContent: Story = {
+  render: () => html`
+    <your-component>
+      <div slot="header">Custom Header</div>
+      <p>Nested content with <strong>HTML</strong></p>
+      <div slot="footer">
+        <sl-button>Action</sl-button>
+      </div>
+    </your-component>
+  `,
+};
+```
 
-## Контроль качества
+---
 
-- DEMO-1701: Визуальная проверка всех примеров на демо-странице
-- DEMO-1702: Функциональная проверка интерактивных элементов
-- DEMO-1703: Проверка корректности метаданных
+## 🔧 Обязательные Addons
+
+### 1. Controls
+
+Интерактивное изменение props в реальном времени.
+
+### 2. Actions
+
+Логирование событий компонента (clicks, changes).
+
+### 3. Docs (autodocs)
+
+Автоматическая генерация документации из JSDoc.
+
+### 4. A11y (Accessibility)
+
+Проверка доступности компонента.
+
+```bash
+# Установка дополнительных аддонов
+pnpm add -D @storybook/addon-a11y @storybook/addon-interactions
+```
+
+**Обновление `.storybook/main.ts`:**
+
+```typescript
+export default {
+  addons: [
+    "@storybook/addon-essentials",
+    "@storybook/addon-links",
+    "@storybook/addon-a11y", // ← добавить
+    "@storybook/addon-interactions", // ← добавить
+  ],
+};
+```
+
+---
+
+## ✅ Критерии качества Story
+
+- [ ] Работает без ошибок в консоли
+- [ ] Controls позволяют изменить все публичные свойства
+- [ ] Actions логируют все события
+- [ ] Accessibility проверка проходит без ошибок
+- [ ] JSDoc комментарии полные и информативные
+- [ ] Примеры покрывают все варианты использования
+
+---
+
+## 📊 Метрики
+
+- **Цель:** 100% компонентов задокументированы в Storybook
+- **Текущее состояние:** (обновлять по мере разработки)
+  - UI компоненты: 0/3 (Toolbar, PropertyPalette, ContextMenu)
+  - Content блоки: 0/4 (Text, Code, Section, Image)
+  - Общий прогресс: 0/7 (0%)
+
+---
+
+## 🎯 Roadmap документирования
+
+### Phase 1: UI компоненты (совместно с разработкой)
+
+- [ ] Toolbar.stories.ts
+- [ ] PropertyPalette.stories.ts
+- [ ] ContextMenu.stories.ts
+
+### Phase 2: Content блоки (совместно с разработкой)
+
+- [ ] TextBlock.stories.ts
+- [ ] CodeBlock.stories.ts
+- [ ] SectionBlock.stories.ts
+- [ ] ImageBlock.stories.ts
+
+### Phase 3: Интеграционные примеры
+
+- [ ] DocsConstructor.stories.ts (полный пример работы)
+- [ ] Комбинации блоков
+- [ ] Сценарии использования (use cases)
+
+---
+
+## 🔗 Полезные ссылки
+
+- [Storybook документация](https://storybook.js.org/docs)
+- [Web Components + Storybook](https://storybook.js.org/docs/web-components/get-started/introduction)
+- [Shoelace Components](https://shoelace.style/components)
+- [Custom Elements Manifest](https://custom-elements-manifest.open-wc.org/)
+- [Addon A11y](https://storybook.js.org/addons/@storybook/addon-a11y)
+- [Addon Interactions](https://storybook.js.org/docs/web-components/essentials/interactions)
+
+---
+
+## 💡 Best Practices
+
+### 1. Именование Stories
+
+```typescript
+// ✅ Хорошо - описательные имена
+export const Default: Story;
+export const WithLongText: Story;
+export const Disabled: Story;
+export const AllVariants: Story;
+
+// ❌ Плохо - неясные имена
+export const Story1: Story;
+export const Test: Story;
+```
+
+### 2. Группировка в Storybook
+
+```typescript
+// Группировка по категориям
+title: "UI/Toolbar"; // UI компоненты
+title: "Blocks/TextBlock"; // Блоки контента
+title: "Examples/FullDocument"; // Интеграционные примеры
+```
+
+### 3. Описания компонентов
+
+```typescript
+// JSDoc для автодокументации
+/**
+ * Toolbar component для управления документом.
+ *
+ * Предоставляет кнопки для добавления блоков, форматирования,
+ * и переключения режимов работы.
+ *
+ * @element dc-toolbar
+ * @fires {CustomEvent} block-add - Событие добавления блока
+ * @fires {CustomEvent} mode-change - Событие изменения режима
+ *
+ * @slot - Основное содержимое
+ * @slot actions - Дополнительные действия
+ *
+ * @cssprop --toolbar-height - Высота панели (по умолчанию: 48px)
+ * @cssprop --toolbar-bg - Цвет фона (по умолчанию: var(--sl-color-neutral-0))
+ */
+@customElement('dc-toolbar')
+export class Toolbar extends LitElement { ... }
+```
+
+### 4. Тестирование взаимодействий
+
+```typescript
+import { expect } from "@storybook/jest";
+import { userEvent, within } from "@storybook/testing-library";
+
+export const WithInteraction: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // Найти кнопку и кликнуть
+    const button = await canvas.getByRole("button", { name: /add block/i });
+    await userEvent.click(button);
+
+    // Проверить результат
+    const menu = await canvas.getByRole("menu");
+    await expect(menu).toBeVisible();
+  },
+};
+```
+
+---
+
+## 🚨 Важные замечания
+
+1. **Storybook — единственный источник документации компонентов**
+
+   - Не создавайте отдельные HTML демо-страницы
+   - Не дублируйте примеры в README (используйте ссылки на Storybook)
+
+2. **Stories создаются одновременно с компонентами**
+
+   - Не откладывайте документирование "на потом"
+   - Story помогает в разработке (TDD-подход)
+
+3. **Storybook = живая документация**
+
+   - Автоматически деплоится при каждом коммите
+   - Доступен команде и stakeholders
+   - Обновляется вместе с кодом
+
+4. **Accessibility не опционален**
+   - Проверяйте каждый компонент через addon-a11y
+   - Исправляйте проблемы до мерджа PR
+
+---
+
+**Важно:** Этот документ заменяет предыдущую концепцию статических демо-страниц. Storybook предоставляет все необходимые функции для демонстрации и документирования компонентов.
+
+**Версия:** 2.0  
+**Последнее обновление:** 2024-11-13

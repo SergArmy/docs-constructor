@@ -1,0 +1,564 @@
+# Cursor AI Rules for docs-constructor
+
+## 📋 Project Overview
+
+**Project Name:** docs-constructor  
+**Version:** 1.0.0  
+**Mission:** Universal platform for creating technical documentation with a unified component system
+
+**Current State:** 25% complete, Phase 1 (Foundation) in progress
+
+---
+
+## 🎯 Core Architecture Principles
+
+### 1. Tree-Based Data Structure (CRITICAL)
+
+All document blocks MUST use recursive tree structure:
+
+```typescript
+interface DocumentBlock {
+  id: string;
+  type: BlockType;
+  content: string;
+  children?: DocumentBlock[]; // Recursive nesting
+  parentId?: string | null;
+  order?: number;
+  metadata?: Record<string, unknown>;
+}
+```
+
+**Never use flat arrays for blocks!** Always maintain tree hierarchy.
+
+### 2. Shoelace UI Foundation
+
+- Use Shoelace 2.x components as UI base (`<sl-button>`, `<sl-input>`, `<sl-icon>`, etc.)
+- Create custom components only when Shoelace doesn't provide equivalent
+- Custom components: PropertyPalette, ContextMenu, Toolbar
+
+**Reference:** See `docs/GP.md` section "DS-002: Shoelace компоненты"
+
+### 3. Security First
+
+**MANDATORY:** Use DOMPurify for ALL HTML content sanitization
+
+```typescript
+import DOMPurify from "dompurify";
+import { marked } from "marked";
+
+// Always sanitize before rendering
+const safeHtml = DOMPurify.sanitize(marked(userContent));
+```
+
+**Never render user content without sanitization!**
+
+---
+
+## 🛠️ Technology Stack
+
+**Core:**
+
+- Lit 3.3.1 - Web Components framework
+- TypeScript 5.9.3 - strict mode enabled
+- MobX 6.15.0 - state management
+- Vite 6.4.1 - build tool
+
+**UI & Styling:**
+
+- Shoelace 2.20.1 - base UI components
+- Tailwind CSS 3.4.18 - utility CSS for custom components
+
+**Functional Libraries:**
+
+- hotkeys-js - keyboard shortcuts
+- marked - Markdown parser
+- dompurify - HTML sanitization (CRITICAL!)
+- @dnd-kit/core - Drag & Drop
+
+**Reference:** See `TECH_STACK.md` for complete list
+
+---
+
+## 📁 Code Organization
+
+```
+src/
+├── components/
+│   ├── ui/              # Custom UI (Toolbar, PropertyPalette, ContextMenu)
+│   ├── blocks/          # Content blocks (Text, Code, Section, Image)
+│   └── index.ts
+├── stores/              # MobX stores
+│   ├── app-store.ts     # Main state with tree operations
+│   └── index.ts
+├── types/               # TypeScript types
+│   └── document.ts      # DocumentBlock, BlockType, AppState
+├── utils/               # Utilities
+│   ├── tree-operations.ts    # Tree manipulation functions
+│   ├── sanitize.ts           # DOMPurify wrappers
+│   ├── shoelace-setup.ts     # Shoelace initialization
+│   └── monaco-loader.ts      # Lazy Monaco loading
+└── styles/
+    └── globals.css      # Shoelace theme + Tailwind
+```
+
+---
+
+## ✍️ Coding Standards
+
+### TypeScript
+
+**1. Strict Mode Enforcement**
+
+- No `any` types - use `unknown` or specific types
+- Use type guards for runtime validation
+- Enable all strict checks in tsconfig.json
+
+**2. Naming Conventions**
+
+- Components: PascalCase (`TextBlock`, `PropertyPalette`)
+- Files: kebab-case (`text-block.ts`, `property-palette.ts`)
+- Interfaces: PascalCase with `I` prefix optional (`DocumentBlock` or `IDocumentBlock`)
+- Functions: camelCase (`addBlockToParent`, `sanitizeHtml`)
+
+**3. Imports Order**
+
+```typescript
+// 1. External libraries
+import { html, css, LitElement } from "lit";
+import { customElement, property } from "lit/decorators.js";
+import DOMPurify from "dompurify";
+
+// 2. Internal types
+import type { DocumentBlock } from "../types/document";
+
+// 3. Internal utilities
+import { sanitizeHtml } from "../utils/sanitize";
+
+// 4. Styles (if any)
+import styles from "./text-block.css";
+```
+
+### Lit Components
+
+**1. Component Structure**
+
+```typescript
+import { LitElement, html, css } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
+
+/**
+ * Text block component for displaying Markdown content.
+ *
+ * @element dc-text-block
+ * @fires {CustomEvent} content-change - Emitted when content changes
+ *
+ * @slot - Default slot for nested content
+ *
+ * @cssprop --text-block-padding - Padding of the block
+ */
+@customElement("dc-text-block")
+export class TextBlock extends LitElement {
+  static styles = css`
+    :host {
+      display: block;
+      padding: var(--text-block-padding, 1rem);
+    }
+  `;
+
+  @property({ type: Object })
+  block!: DocumentBlock;
+
+  @state()
+  private _isEditing = false;
+
+  render() {
+    return html` <div class="text-block">${this.renderContent()}</div> `;
+  }
+
+  private renderContent() {
+    // Implementation
+  }
+}
+```
+
+**2. Event Naming**
+
+- Use kebab-case: `content-change`, `block-delete`, `drag-start`
+- Be specific: `text-block-save` not just `save`
+
+**3. CSS Custom Properties**
+
+- Prefix with component name: `--text-block-*`, `--toolbar-*`
+- Provide defaults in component styles
+- Document in JSDoc `@cssprop` tags
+
+### MobX State Management
+
+**1. Store Structure**
+
+```typescript
+import { makeObservable, observable, action, computed } from "mobx";
+import type { DocumentBlock, AppState } from "../types/document";
+
+class AppStore {
+  state: AppState = {
+    title: "",
+    blocks: [], // Root blocks of the tree
+    selectedBlockId: null,
+    mode: "editing",
+  };
+
+  constructor() {
+    makeObservable(this, {
+      state: observable,
+      addBlock: action,
+      removeBlock: action,
+      blocksCount: computed,
+    });
+  }
+
+  // Always use actions for mutations
+  addBlock = (block: Omit<DocumentBlock, "id">, parentId: string | null) => {
+    // Implementation with tree operations
+  };
+
+  get blocksCount(): number {
+    return countNodes(this.state.blocks);
+  }
+}
+```
+
+**2. Tree Operations**
+
+- Always use utility functions from `src/utils/tree-operations.ts`
+- Never manually manipulate tree structure
+- Validate tree integrity after mutations
+
+### Shoelace Integration
+
+**1. Import Components**
+
+```typescript
+// Import only what you use
+import "@shoelace-style/shoelace/dist/components/button/button.js";
+import "@shoelace-style/shoelace/dist/components/icon/icon.js";
+```
+
+**2. Theme Customization**
+
+```css
+/* In globals.css */
+:root {
+  --sl-color-primary-600: #3b82f6;
+  --sl-border-radius-medium: 8px;
+  --sl-font-sans: "Inter", system-ui, sans-serif;
+}
+```
+
+**3. Usage in Components**
+
+```typescript
+render() {
+  return html`
+    <sl-button variant="primary" @click=${this.handleClick}>
+      <sl-icon slot="prefix" name="plus"></sl-icon>
+      Add Block
+    </sl-button>
+  `;
+}
+```
+
+---
+
+## 🔒 Security Requirements
+
+### 1. HTML Sanitization (MANDATORY)
+
+**Always use DOMPurify before rendering user content:**
+
+```typescript
+// CORRECT ✅
+import DOMPurify from "dompurify";
+import { unsafeHTML } from "lit/directives/unsafe-html.js";
+
+const safeHtml = DOMPurify.sanitize(userContent, {
+  ALLOWED_TAGS: ["h1", "h2", "p", "strong", "em", "code", "pre"],
+  ALLOWED_ATTR: ["class", "id"],
+});
+
+return html`<div>${unsafeHTML(safeHtml)}</div>`;
+
+// WRONG ❌ - NEVER DO THIS
+return html`<div>${unsafeHTML(userContent)}</div>`;
+```
+
+**Reference:** See `docs/QUICK_START_V2.md` section "Безопасность с DOMPurify"
+
+### 2. Input Validation
+
+```typescript
+// Validate file uploads
+function validateImage(file: File): boolean {
+  const validTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+  const maxSize = 5 * 1024 * 1024; // 5MB
+
+  return validTypes.includes(file.type) && file.size <= maxSize;
+}
+```
+
+### 3. XSS Prevention
+
+- Never use `innerHTML` directly
+- Always escape user input in attributes
+- Use Lit's built-in sanitization for templates
+
+---
+
+## 🧪 Testing Requirements
+
+### 1. Unit Tests (Vitest)
+
+**Coverage target: 80%+ for critical logic**
+
+```typescript
+import { describe, it, expect } from "vitest";
+import { findBlockById, addBlockToParent } from "./tree-operations";
+
+describe("Tree Operations", () => {
+  it("should find block by id in nested tree", () => {
+    const tree: DocumentBlock[] = [
+      {
+        id: "1",
+        type: "section",
+        content: "Section",
+        children: [{ id: "2", type: "text", content: "Text" }],
+      },
+    ];
+
+    const found = findBlockById("2", tree);
+    expect(found).toBeDefined();
+    expect(found?.content).toBe("Text");
+  });
+});
+```
+
+**Test locations:**
+
+- `src/**/*.test.ts` - unit tests next to source
+- `tests/unit/` - shared unit tests
+
+### 2. E2E Tests (Playwright)
+
+**Test critical user flows:**
+
+- Creating document with nested blocks
+- Drag & drop blocks
+- Export/import JSON
+- Mode switching
+
+**Location:** `tests/e2e/*.spec.ts`
+
+### 3. Component Tests
+
+**Use @open-wc/testing for Web Components:**
+
+```typescript
+import { fixture, html, expect } from "@open-wc/testing";
+import "./text-block";
+import type { TextBlock } from "./text-block";
+
+it("renders block content", async () => {
+  const el = await fixture<TextBlock>(html`
+    <dc-text-block
+      .block=${{
+        id: "1",
+        type: "text",
+        content: "Hello",
+      }}
+    ></dc-text-block>
+  `);
+
+  expect(el.shadowRoot?.textContent).to.include("Hello");
+});
+```
+
+---
+
+## 📚 Documentation Standards
+
+### 1. Storybook Stories (MANDATORY for all components)
+
+**Every component MUST have a Story:**
+
+```typescript
+import type { Meta, StoryObj } from "@storybook/web-components";
+import { html } from "lit";
+import "./text-block";
+
+const meta = {
+  title: "Blocks/TextBlock",
+  component: "dc-text-block",
+  tags: ["autodocs"],
+  argTypes: {
+    block: { control: "object" },
+  },
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj;
+
+export const Default: Story = {
+  args: {
+    block: {
+      id: "1",
+      type: "text",
+      content: "# Hello World\n\nThis is a text block.",
+    },
+  },
+  render: (args) => html`
+    <dc-text-block .block=${args.block}></dc-text-block>
+  `,
+};
+```
+
+**Reference:** See `docs/GP_Demo.md` for complete Story template
+
+### 2. JSDoc Comments
+
+**Document all public APIs:**
+
+````typescript
+/**
+ * Finds a block by ID in the tree structure using DFS.
+ *
+ * @param id - The block ID to search for
+ * @param blocks - The tree of blocks to search in
+ * @returns The found block or null if not found
+ *
+ * @example
+ * ```typescript
+ * const block = findBlockById('123', appStore.state.blocks);
+ * if (block) {
+ *   console.log(block.content);
+ * }
+ * ```
+ */
+export function findBlockById(
+  id: string,
+  blocks: DocumentBlock[]
+): DocumentBlock | null {
+  // Implementation
+}
+````
+
+### 3. Component Documentation
+
+**Use JSDoc tags for Custom Elements Manifest:**
+
+```typescript
+/**
+ * @element dc-text-block
+ * @fires {CustomEvent<string>} content-change - Fired when content changes
+ * @slot - Default slot for nested blocks
+ * @cssprop --text-block-padding - Internal padding
+ * @csspart content - The content wrapper
+ */
+@customElement("dc-text-block")
+export class TextBlock extends LitElement {}
+```
+
+---
+
+## 🔍 Code Review Checklist
+
+Before submitting code, verify:
+
+- [ ] No `any` types used
+- [ ] All user content sanitized with DOMPurify
+- [ ] Tree operations use utility functions
+- [ ] Component has Storybook story
+- [ ] Unit tests written (80%+ coverage)
+- [ ] JSDoc comments for public APIs
+- [ ] ESLint passes without errors
+- [ ] TypeScript compilation succeeds
+- [ ] Shoelace components used where applicable
+- [ ] CSS custom properties documented
+- [ ] Events use kebab-case naming
+
+---
+
+## 📖 Essential Documentation
+
+**Read FIRST:**
+
+1. `docs/README.md` - Documentation navigation
+2. `docs/GP.md` - Complete technical requirements
+3. `TECH_STACK.md` - Technologies and project state
+
+**For Development:**
+
+- `docs/QUICK_START_V2.md` - Setup and code examples
+- `docs/GP_Demo.md` - Storybook standards
+- `docs/CHANGELOG_V2.md` - What changed in v2.0
+
+**For Reference:**
+
+- `src/types/document.ts` - Core types
+- `src/utils/tree-operations.ts` - Tree manipulation
+- `src/utils/sanitize.ts` - Security helpers
+
+---
+
+## 🚀 Commands Reference
+
+```bash
+# Development
+pnpm run dev              # Dev server
+pnpm run storybook        # Storybook dev
+
+# Testing
+pnpm run test             # Unit tests
+pnpm run test:e2e         # E2E tests
+pnpm run test:coverage    # With coverage
+
+# Quality
+pnpm run lint             # ESLint
+pnpm run type-check       # TypeScript check
+
+# Build
+pnpm run build            # Production build
+```
+
+---
+
+## ⚠️ Common Pitfalls to Avoid
+
+1. **Using flat array for blocks** → Use tree structure with `children`
+2. **Rendering unsanitized HTML** → Always use DOMPurify
+3. **Manual tree mutations** → Use `tree-operations.ts` utilities
+4. **Missing Storybook story** → Create story with component
+5. **Using `any` type** → Use `unknown` or specific types
+6. **Forgetting tree validation** → Validate after mutations
+7. **Not testing tree operations** → Critical for data integrity
+
+---
+
+## 📌 Current Phase: Foundation (Phase 1)
+
+**Priority:** HIGH
+
+**Active Tasks:**
+
+1. Update DocumentBlock interface with tree structure
+2. Refactor AppStore for tree operations
+3. Create tree-operations.ts utilities
+4. Setup Shoelace theme customization
+5. Integrate DOMPurify sanitization
+
+**Next:** Phase 2 (Content Blocks) starts after Phase 1 completion
+
+---
+
+**Last Updated:** 2024-11-13  
+**Version:** 2.0  
+**Status:** Active Development
