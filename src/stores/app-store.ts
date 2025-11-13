@@ -406,7 +406,7 @@ class AppStore {
 export const appStore = new AppStore();
 
 /**
- * Export для типизации
+ * Export для типизации и создания новых экземпляров
  */
-export type { AppStore };
+export { AppStore };
 export default appStore;

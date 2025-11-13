@@ -1,2 +1,8 @@
-// Экспорт компонентов будет добавлен позже
-export {};
+/**
+ * Экспорт всех компонентов проекта
+ * 
+ * @module components
+ */
+
+// Blocks
+export { TextBlock } from './blocks/text-block';
